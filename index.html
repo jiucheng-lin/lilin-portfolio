@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>李林 · 作品集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Shrikhand&family=Libre+Baskerville:ital@0;1&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   BOLD POSTER · PORTFOLIO OF LI LIN
+   CJK-adapted + Inline Editing + Image Manager
+   Fixed 1920×1080 stage  ·  9 slides
+   =========================================== */
+
+:root {
+    --stage-bg: #1a1a1a;
+    --slide-bg: #FFFFFF;
+    --dark: #1C1410;
+    --red: #D8000F;
+    --light: #F5F2EF;
+    --ink-soft: rgba(28,20,16,0.08);
+    --edit-glow: rgba(216,0,15,0.18);
+}
+
+/* ===========================================
+   VIEWPORT-BASE.CSS (MANDATORY — FULL)
+   =========================================== */
+html, body { width:100%; height:100%; margin:0; overflow:hidden; background:var(--stage-bg); }
+.deck-viewport { position:fixed; inset:0; overflow:hidden; background:var(--stage-bg); }
+.deck-stage { position:absolute; left:0; top:0; width:1920px; height:1080px; overflow:hidden; transform-origin:0 0; background:var(--slide-bg); }
+.slide { position:absolute; inset:0; width:1920px; height:1080px; overflow:hidden; display:block; visibility:hidden; opacity:0; pointer-events:none; background:var(--slide-bg); }
+.slide.active { visibility:visible; opacity:1; pointer-events:auto; z-index:1; }
+img, video, canvas, svg { max-width:100%; max-height:100%; }
+@media print { html,body { width:1920px; height:auto; overflow:visible; background:#fff; } .deck-viewport { position:static; overflow:visible; background:#fff; } .deck-stage { position:static; width:auto; height:auto; transform:none!important; background:none; } .slide { position:relative; display:block!important; visibility:visible!important; opacity:1!important; pointer-events:auto!important; width:1920px; height:1080px; break-after:page; } .slide:last-child { break-after:auto; } .progress-bar,.slide-counter,.edit-toolbar { display:none!important; } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:0.01ms!important; transition-duration:0.2s!important; } }
+
+/* ===========================================
+   DESIGN SYSTEM — BOLD POSTER (CJK)
+   =========================================== */
+.f-display { font-family: 'Noto Serif SC', 'Shrikhand', serif; font-weight: 900; }
+.f-body    { font-family: 'Noto Serif SC', 'Libre Baskerville', serif; font-weight: 400; }
+.f-label   { font-family: 'Noto Sans SC', 'Space Grotesk', sans-serif; font-weight: 500; }
+
+/* --- Chrome --- */
+.progress-bar {
+    position: fixed; bottom: 0; left: 0; height: 5px;
+    background: var(--red); z-index: 10000;
+    transition: width 0.5s cubic-bezier(0.22,1,0.36,1);
+}
+.slide-counter {
+    position: fixed; bottom: 18px; right: 24px; z-index: 10000;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    font-weight: 600; color: var(--dark); opacity: 0.5;
+    pointer-events: none;
+}
+
+/* ===========================================
+   INLINE TEXT EDITING
+   =========================================== */
+[contenteditable] {
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+    border-radius: 4px;
+    outline: none;
+    cursor: text;
+}
+[contenteditable]:hover {
+    background: rgba(216,0,15,0.04);
+    box-shadow: 0 0 0 2px rgba(216,0,15,0.08);
+}
+[contenteditable]:focus {
+    background: rgba(216,0,15,0.06);
+    box-shadow: 0 0 0 2px var(--edit-glow);
+    caret-color: var(--red);
+}
+
+/* ===========================================
+   IMAGE SLOT — REPLACE / DELETE
+   =========================================== */
+.img-slot {
+    position: relative;
+    flex: 1; min-height: 460px;
+    overflow: hidden;
+    cursor: pointer;
+}
+.img-slot-square {
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+    flex: 0 1 auto;
+    width: 100%;
+}
+.img-slot .img-placeholder {
+    width: 100%; height: 100%;
+    background: var(--light);
+    border: 2px dashed rgba(28,20,16,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Noto Sans SC', 'Space Grotesk', sans-serif;
+    font-size: 18px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--dark); opacity: 0.4;
+    transition: opacity 0.3s ease;
+}
+.img-slot.has-image .img-placeholder {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border: none;
+    opacity: 1;
+    color: transparent;
+}
+.img-slot img.slot-image {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: none;
+}
+.img-slot.has-image img.slot-image {
+    display: block;
+}
+.img-slot.has-image .img-placeholder-text {
+    display: none;
+}
+
+/* Overlay on hover */
+.img-overlay {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    gap: 16px;
+    background: rgba(28,20,16,0.45);
+    opacity: 0; transition: opacity 0.25s ease;
+    z-index: 5;
+}
+.img-slot:hover .img-overlay,
+.img-slot:focus-within .img-overlay {
+    opacity: 1;
+}
+.img-btn {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: rgba(0,0,0,0.5);
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s ease;
+    line-height: 1;
+}
+.img-btn:hover {
+    background: var(--red);
+    border-color: var(--red);
+    transform: scale(1.12);
+}
+.img-btn.img-delete:hover {
+    background: #1C1410;
+    border-color: #fff;
+}
+.img-input { display: none; }
+
+/* Dark panel image slots */
+.slide-aigc .img-slot .img-placeholder {
+    background: #2a2520; border-color: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.35);
+}
+
+/* ===========================================
+   EDIT TOOLBAR
+   =========================================== */
+.edit-toolbar {
+    position: fixed; bottom: 16px; left: 24px; z-index: 10000;
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+    font-size: 11px; letter-spacing: 2px;
+    color: rgba(255,255,255,0.55);
+    pointer-events: none;
+}
+.edit-toolbar .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #4CAF50;
+    transition: background 0.3s ease;
+}
+.edit-toolbar .dot.saving { background: #FFC107; }
+.edit-toolbar .dot.unsaved { background: var(--red); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ===========================================
+   SLIDE LAYOUTS
+   =========================================== */
+
+/* --- Red label eyebrow --- */
+.eyebrow {
+    font-family: 'Noto Sans SC', 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 14px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--red);
+}
+
+/* --- Section header --- */
+.section-h {
+    font-family: 'Noto Serif SC', 'Shrikhand', serif;
+    font-weight: 900;
+    font-size: 64px; line-height: 1;
+    color: var(--dark);
+    margin: 0;
+}
+
+/* --- Red leftbar card --- */
+.leftbar-card {
+    border-left: 4px solid var(--red);
+    padding-left: 28px;
+}
+.leftbar-card h3 {
+    font-family: 'Noto Serif SC', 'Shrikhand', serif;
+    font-weight: 900; font-size: 32px; line-height: 1.1;
+    color: var(--dark); margin: 0 0 12px 0;
+}
+.leftbar-card p {
+    font-family: 'Noto Serif SC', 'Libre Baskerville', serif;
+    font-weight: 400; font-size: 20px; line-height: 1.8;
+    color: var(--dark); margin: 0;
+}
+
+/* --- Em-dash styled as red bullet --- */
+.em-red {
+    font-family: 'Noto Sans SC', 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    color: var(--red);
+}
+
+/* --- SLIDE 1: COVER / HERO --- */
+.slide-hero {
+    background: var(--slide-bg);
+    display: flex; flex-direction: column;
+    justify-content: flex-start; align-items: flex-start;
+    padding: 120px 0 0 120px;
+}
+.hero-meta {
+    font-family: 'Noto Serif SC', 'Libre Baskerville', serif;
+    font-size: 18px; color: var(--dark); opacity: 0.6;
+    margin-bottom: 16px; letter-spacing: 1px;
+}
+.hero-decorule {
+    width: 80px; height: 4px; background: var(--red);
+    margin-bottom: 40px;
+}
+.hero-line-1 {
+    font-family: 'Noto Serif SC', 'Shrikhand', serif;
+    font-weight: 900; font-size: 220px; line-height: 0.88;
+    color: var(--dark); letter-spacing: 1px;
+}
+.hero-line-2 {
+    font-family: 'Noto Serif SC', 'Shrikhand', serif;
+    font-weight: 900; font-size: 260px; line-height: 0.85;
+    color: var(--red); transform: rotate(-4deg);
+    display: inline-block; margin-top: -10px;
+}
+.hero-line-3 {
+    font-family: 'Noto Serif SC', 'Shrikhand', serif;
+    font-weight: 900; font-size: 200px; line-height: 0.9;
+    color: var(--dark); transform: rotate(2deg);
+    display: inline-block; margin-top: -6px;
+}
+.hero-tagline {
+    position: absolute; right: 120px; bottom: 120px;
+    text-align: right;
+    font-family: 'Noto Serif SC', 'Libre Baskerville', serif;
+    font-size: 22px; line-height: 2; color: var(--dark);
+}
+.hero-tagline em { font-style: normal; color: var(--red); font-weight: 700; }
+.hero-accent-band {
+    position: absolute; top: 380px; left: 0; right: 0; height: 380px;
+    background: var(--light); z-index: 0;
+}
+
+/* --- SLIDE 2: ABOUT --- */
+.slide-about {
+    background: var(--slide-bg);
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding: 80px 160px;
+}
+.slide-about .leftbar-card { max-width: 1100px; margin-top: 30px; }
+
+/* --- SLIDE 3: CREATIVE FIELDS (PILLARS) --- */
+.slide-fields {
+    background: var(--slide-bg);
+    display: flex; flex-direction: column;
+    padding: 80px 120px;
+}
+.pillar-row {
+    display: flex; flex: 1; margin-top: 30px;
+    border: 3px solid var(--dark);
+}
+.pillar {
+    flex: 1; padding: 40px 32px;
+    display: flex; flex-direction: column;
+    border-right: 1.5px solid var(--dark);
+}
+.pillar:last-child { border-right: none; }
+.pillar:nth-child(even) { background: var(--light); }
+.pillar-num {
+    font-family: 'Noto Serif SC', 'Shrikhand', serif;
+    font-weight: 900; font-size: 52px; line-height: 1;
+    color: var(--red);
+}
+.pillar-title {
+    font-family: 'Noto Serif SC', 'Shrikhand', serif;
+    font-weight: 900; font-size: 26px; line-height: 1.15;
+    color: var(--dark); margin: 12px 0 16px 0;
+}
+.pillar-body {
+    font-family: 'Noto Serif SC', 'Libre Baskerville', serif;
+    font-weight: 400; font-size: 16px; line-height: 1.7;
+    color: var(--dark);
+}
+
+/* --- SLIDES 4–8: WORK SHOWCASE (3-column capable) --- */
+.slide-work {
+    background: var(--slide-bg);
+    display: flex; flex-direction: column;
+    padding: 72px 120px 56px;
+}
+.work-grid { display: flex; gap: 32px; flex: 1; margin-top: 24px; }
+.work-grid.cols-2 { /* default */ }
+.work-grid.cols-3 { /* tighter items */ }
+.work-item { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.work-caption {
+    font-family: 'Noto Serif SC', 'Libre Baskerville', serif;
+    font-size: 17px; line-height: 1.6; color: var(--dark);
+    margin-top: 14px; opacity: 0.7;
+}
+.work-caption strong {
+    font-family: 'Noto Sans SC', 'Space Grotesk', sans-serif;
+    font-weight: 600; color: var(--red);
+}
+
+/* --- SLIDE 7: AIGC (DARK PANEL) --- */
+.slide-aigc {
+    background: var(--dark);
+    display: flex; flex-direction: column;
+    padding: 72px 120px 56px;
+}
+.slide-aigc .section-h { color: #FFFFFF; }
+.slide-aigc .eyebrow { color: var(--red); }
+.slide-aigc .work-caption { color: rgba(255,255,255,0.7); }
+
+/* --- SLIDE 9: CLOSE (WHITE + HERO TREATMENT) --- */
+.slide-close {
+    background: var(--slide-bg);
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center; padding: 80px;
+    position: relative;
+}
+.slide-close .close-accent-band {
+    position: absolute; top: 340px; left: 0; right: 0; height: 400px;
+    background: var(--light); z-index: 0;
+}
+.slide-close .close-content { position: relative; z-index: 2; }
+.close-hero {
+    font-family: 'Noto Serif SC', 'Shrikhand', serif;
+    font-weight: 900; font-size: 260px; line-height: 0.85;
+    color: var(--dark);
+    transform: rotate(-3deg);
+    display: inline-block;
+}
+.close-hero-sub {
+    font-family: 'Noto Serif SC', 'Shrikhand', serif;
+    font-weight: 900; font-size: 120px; line-height: 0.9;
+    color: var(--red);
+    transform: rotate(1.5deg);
+    display: inline-block;
+    margin-top: -20px;
+}
+.close-decorule {
+    width: 80px; height: 4px; background: var(--red);
+    margin: 36px auto 0;
+}
+.close-message {
+    font-family: 'Noto Serif SC', 'Libre Baskerville', serif;
+    font-size: 24px; line-height: 1.6; color: var(--dark);
+    margin-top: 30px; opacity: 0.75;
+}
+.close-contact {
+    display: flex; gap: 48px; margin-top: 20px;
+    font-family: 'Noto Sans SC', 'Space Grotesk', sans-serif;
+    font-weight: 500; font-size: 17px; letter-spacing: 2px;
+    color: var(--dark); opacity: 0.6;
+}
+.close-contact .sep {
+    color: var(--red); font-weight: 700; margin: 0 4px;
+}
+/* contenteditable override for close slide */
+.slide-close [contenteditable]:hover { background: rgba(216,0,15,0.04); box-shadow: 0 0 0 2px rgba(216,0,15,0.08); }
+.slide-close [contenteditable]:focus { background: rgba(216,0,15,0.06); box-shadow: 0 0 0 2px var(--edit-glow); }
+
+/* --- TRANSITIONS --- */
+.slide {
+    transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22,1,0.36,1);
+    transform: translateY(30px) scale(0.98);
+}
+.slide.active { transform: translateY(0) scale(1); }
+
+</style>
+</head>
+<body>
+
+<!-- ===== CHROME ===== -->
+<div class="progress-bar" id="progress"></div>
+<div class="slide-counter" id="counter"></div>
+<div class="edit-toolbar" id="toolbar">
+    <div class="dot" id="save-dot"></div>
+    <span id="save-label">已保存</span>
+</div>
+
+<!-- ===== STAGE ===== -->
+<div class="deck-viewport">
+<div class="deck-stage">
+
+    <!-- ==================== SLIDE 1: COVER ==================== -->
+    <div class="slide slide-hero active" data-index="0">
+        <div class="hero-accent-band"></div>
+        <div style="position:relative;z-index:2;">
+            <div class="hero-meta" contenteditable="true" data-field="hero-meta">工艺美术专业 · 本科大二</div>
+            <div class="hero-decorule"></div>
+            <div class="hero-line-1" contenteditable="true" data-field="hero-name">李林</div>
+            <div class="hero-line-2" contenteditable="true" data-field="hero-title">作品集</div>
+            <div class="hero-line-3" contenteditable="true" data-field="hero-sub">PORTFOLIO</div>
+        </div>
+        <div class="hero-tagline" style="z-index:2;" contenteditable="true" data-field="hero-tags">
+            海报设计 <em>·</em> 平面设计 <em>·</em> 插画 <em>·</em> AIGC
+        </div>
+    </div>
+
+    <!-- ==================== SLIDE 2: ABOUT ==================== -->
+    <div class="slide slide-about" data-index="1">
+        <div class="eyebrow" contenteditable="true" data-field="about-eyebrow">01 &nbsp;·&nbsp; 关于我</div>
+        <div style="width:60px;height:4px;background:var(--red);margin:16px 0 0 0;"></div>
+        <div class="leftbar-card" style="margin-top:40px;">
+            <h3 contenteditable="true" data-field="about-name">李林</h3>
+            <p contenteditable="true" data-field="about-bio">
+                工艺美术专业大二在读。创作以海报设计、平面设计、插画为核心，
+                同时深度使用 Midjourney 和 Stable Diffusion 进行 AIGC 视觉探索，
+                在 ControlNet 控图、风格迁移与后期合成方面有持续积累。
+                习惯在手工质感与算法生成之间来回切换——工艺出身让我对材质和造型保持敏感，
+                AIGC 则让这种敏感有了新的输出语言。
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== SLIDE 3: CREATIVE FIELDS ==================== -->
+    <div class="slide slide-fields" data-index="2">
+        <div class="eyebrow" contenteditable="true" data-field="fields-eyebrow">02 &nbsp;·&nbsp; 创作领域</div>
+        <div class="section-h" style="margin-top:8px;" contenteditable="true" data-field="fields-title">我做什么</div>
+        <div class="pillar-row">
+            <div class="pillar">
+                <div class="pillar-num" contenteditable="true" data-field="p1-num">01</div>
+                <div class="pillar-title" contenteditable="true" data-field="p1-title">海报设计</div>
+                <div class="pillar-body" contenteditable="true" data-field="p1-body">文化展览海报、活动视觉、实验性排印。注重信息层级与视觉冲击力的平衡。</div>
+            </div>
+            <div class="pillar">
+                <div class="pillar-num" contenteditable="true" data-field="p2-num">02</div>
+                <div class="pillar-title" contenteditable="true" data-field="p2-title">平面设计</div>
+                <div class="pillar-body" contenteditable="true" data-field="p2-body">品牌视觉、版式设计、印刷物料。从概念到落地的完整设计流程。</div>
+            </div>
+            <div class="pillar">
+                <div class="pillar-num" contenteditable="true" data-field="p3-num">03</div>
+                <div class="pillar-title" contenteditable="true" data-field="p3-title">插画</div>
+                <div class="pillar-body" contenteditable="true" data-field="p3-body">手绘与数字插画，探索材质肌理与叙事表达的结合。</div>
+            </div>
+            <div class="pillar">
+                <div class="pillar-num" contenteditable="true" data-field="p4-num">04</div>
+                <div class="pillar-title" contenteditable="true" data-field="p4-title">AIGC</div>
+                <div class="pillar-body" contenteditable="true" data-field="p4-body">MJ + SD 生成视觉，ControlNet 精准控图，风格迁移与后期合成管线。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SLIDE 4: POSTER DESIGN (3 slots) ==================== -->
+    <div class="slide slide-work" data-index="3">
+        <div class="eyebrow" contenteditable="true" data-field="w1-eyebrow">03 &nbsp;·&nbsp; 作品展示</div>
+        <div class="section-h" contenteditable="true" data-field="w1-title">海报设计</div>
+        <div class="work-grid cols-3">
+            <div class="work-item">
+                <div class="img-slot" data-img-id="poster-01">
+                    <div class="img-placeholder"><span class="img-placeholder-text">海报作品 01</span></div>
+                    <img class="slot-image" src="" alt="">
+                    <div class="img-overlay">
+                        <button class="img-btn img-replace" title="替换图片">📷</button>
+                        <button class="img-btn img-delete" title="删除图片">✕</button>
+                    </div>
+                    <input type="file" accept="image/*" class="img-input">
+                </div>
+                <div class="work-caption"><strong>——</strong> <span contenteditable="true" data-field="w1-cap1">文化展览主视觉海报</span></div>
+            </div>
+            <div class="work-item">
+                <div class="img-slot" data-img-id="poster-02">
+                    <div class="img-placeholder"><span class="img-placeholder-text">海报作品 02</span></div>
+                    <img class="slot-image" src="" alt="">
+                    <div class="img-overlay">
+                        <button class="img-btn img-replace" title="替换图片">📷</button>
+                        <button class="img-btn img-delete" title="删除图片">✕</button>
+                    </div>
+                    <input type="file" accept="image/*" class="img-input">
+                </div>
+                <div class="work-caption"><strong>——</strong> <span contenteditable="true" data-field="w1-cap2">活动推广系列海报</span></div>
+            </div>
+            <div class="work-item">
+                <div class="img-slot" data-img-id="poster-03">
+                    <div class="img-placeholder"><span class="img-placeholder-text">海报作品 03</span></div>
+                    <img class="slot-image" src="" alt="">
+                    <div class="img-overlay">
+                        <button class="img-btn img-replace" title="替换图片">📷</button>
+                        <button class="img-btn img-delete" title="删除图片">✕</button>
+                    </div>
+                    <input type="file" accept="image/*" class="img-input">
+                </div>
+                <div class="work-caption"><strong>——</strong> <span contenteditable="true" data-field="w1-cap3">实验性排印海报</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SLIDE 5: GRAPHIC DESIGN (3 slots) ==================== -->
+    <div class="slide slide-work" data-index="4">
+        <div class="eyebrow" contenteditable="true" data-field="w2-eyebrow">04 &nbsp;·&nbsp; 作品展示</div>
+        <div class="section-h" contenteditable="true" data-field="w2-title">平面设计</div>
+        <div class="work-grid cols-3">
+            <div class="work-item">
+                <div class="img-slot img-slot-square" data-img-id="graphic-01">
+                    <div class="img-placeholder"><span class="img-placeholder-text">平面作品 01</span></div>
+                    <img class="slot-image" src="" alt="">
+                    <div class="img-overlay">
+                        <button class="img-btn img-replace" title="替换图片">📷</button>
+                        <button class="img-btn img-delete" title="删除图片">✕</button>
+                    </div>
+                    <input type="file" accept="image/*" class="img-input">
+                </div>
+                <div class="work-caption"><strong>——</strong> <span contenteditable="true" data-field="w2-cap1">品牌视觉识别系统</span></div>
+            </div>
+            <div class="work-item">
+                <div class="img-slot img-slot-square" data-img-id="graphic-02">
+                    <div class="img-placeholder"><span class="img-placeholder-text">平面作品 02</span></div>
+                    <img class="slot-image" src="" alt="">
+                    <div class="img-overlay">
+                        <button class="img-btn img-replace" title="替换图片">📷</button>
+                        <button class="img-btn img-delete" title="删除图片">✕</button>
+                    </div>
+                    <input type="file" accept="image/*" class="img-input">
+                </div>
+                <div class="work-caption"><strong>——</strong> <span contenteditable="true" data-field="w2-cap2">印刷物料与版式设计</span></div>
+            </div>
+            <div class="work-item">
+                <div class="img-slot img-slot-square" data-img-id="graphic-03">
+                    <div class="img-placeholder"><span class="img-placeholder-text">平面作品 03</span></div>
+                    <img class="slot-image" src="" alt="">
+                    <div class="img-overlay">
+                        <button class="img-btn img-replace" title="替换图片">📷</button>
+                        <button class="img-btn img-delete" title="删除图片">✕</button>
+                    </div>
+                    <input type="file" accept="image/*" class="img-input">
+                </div>
+                <div class="work-caption"><strong>——</strong> <span contenteditable="true" data-field="w2-cap3">包装与文创衍生设计</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SLIDE 6: ILLUSTRATION (3 slots) ==================== -->
+    <div class="slide slide-work" data-index="5">
+        <div class="eyebrow" contenteditable="true" data-field="w3-eyebrow">05 &nbsp;·&nbsp; 作品展示</div>
+        <div class="section-h" contenteditable="true" data-field="w3-title">插画</div>
+        <div class="work-grid cols-3">
+            <div class="work-item">
+                <div class="img-slot" data-img-id="illust-01">
+                    <div class="img-placeholder"><span class="img-placeholder-text">插画作品 01</span></div>
+                    <img class="slot-image" src="" alt="">
+                    <div class="img-overlay">
+                        <button class="img-btn img-replace" title="替换图片">📷</button>
+                        <button class="img-btn img-delete" title="删除图片">✕</button>
+                    </div>
+                    <input type="file" accept="image/*" class="img-input">
+                </div>
+                <div class="work-caption"><strong>——</strong> <span contenteditable="true" data-field="w3-cap1">手绘插画系列</span></div>
+            </div>
+            <div class="work-item">
+                <div class="img-slot" data-img-id="illust-02">
+                    <div class="img-placeholder"><span class="img-placeholder-text">插画作品 02</span></div>
+                    <img class="slot-image" src="" alt="">
+                    <div class="img-overlay">
+                        <button class="img-btn img-replace" title="替换图片">📷</button>
+                        <button class="img-btn img-delete" title="删除图片">✕</button>
+                    </div>
+                    <input type="file" accept="image/*" class="img-input">
+                </div>
+                <div class="work-caption"><strong>——</strong> <span contenteditable="true" data-field="w3-cap2">数字插画创作</span></div>
+            </div>
+            <div class="work-item">
+                <div class="img-slot" data-img-id="illust-03">
+                    <div class="img-placeholder"><span class="img-placeholder-text">插画作品 03</span></div>
+                    <img class="slot-image" src="" alt="">
+                    <div class="img-overlay">
+                        <button class="img-btn img-replace" title="替换图片">📷</button>
+                        <button class="img-btn img-delete" title="删除图片">✕</button>
+                    </div>
+                    <input type="file" accept="image/*" class="img-input">
+                </div>
+                <div class="work-caption"><strong>——</strong> <span contenteditable="true" data-field="w3-cap3">材质肌理实验插画</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SLIDE 7: AIGC (2 slots, unchanged) ==================== -->
+    <div class="slide slide-aigc" data-index="6">
+        <div class="eyebrow" contenteditable="true" data-field="w4-eyebrow">06 &nbsp;·&nbsp; 作品展示</div>
+        <div class="section-h" contenteditable="true" data-field="w4-title">AIGC 生成视觉</div>
+        <div class="work-grid cols-2" style="margin-top:24px;">
+            <div class="work-item">
+                <div class="img-slot" data-img-id="aigc-01">
+                    <div class="img-placeholder"><span class="img-placeholder-text">MJ 生成作品</span></div>
+                    <img class="slot-image" src="" alt="">
+                    <div class="img-overlay">
+                        <button class="img-btn img-replace" title="替换图片">📷</button>
+                        <button class="img-btn img-delete" title="删除图片">✕</button>
+                    </div>
+                    <input type="file" accept="image/*" class="img-input">
+                </div>
+                <div class="work-caption"><strong>——</strong> <span contenteditable="true" data-field="w4-cap1">Midjourney 视觉探索系列</span></div>
+            </div>
+            <div class="work-item">
+                <div class="img-slot" data-img-id="aigc-02">
+                    <div class="img-placeholder"><span class="img-placeholder-text">SD 生成作品</span></div>
+                    <img class="slot-image" src="" alt="">
+                    <div class="img-overlay">
+                        <button class="img-btn img-replace" title="替换图片">📷</button>
+                        <button class="img-btn img-delete" title="删除图片">✕</button>
+                    </div>
+                    <input type="file" accept="image/*" class="img-input">
+                </div>
+                <div class="work-caption"><strong>——</strong> <span contenteditable="true" data-field="w4-cap2">Stable Diffusion + ControlNet 精准控图</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SLIDE 8: SERIES WORKS (NEW — 3 slots) ==================== -->
+    <div class="slide slide-work" data-index="7">
+        <div class="eyebrow" contenteditable="true" data-field="w5-eyebrow">07 &nbsp;·&nbsp; 作品展示</div>
+        <div class="section-h" contenteditable="true" data-field="w5-title">系列作品</div>
+        <div class="work-grid cols-3">
+            <div class="work-item">
+                <div class="img-slot" data-img-id="series-01">
+                    <div class="img-placeholder"><span class="img-placeholder-text">系列作品 01</span></div>
+                    <img class="slot-image" src="" alt="">
+                    <div class="img-overlay">
+                        <button class="img-btn img-replace" title="替换图片">📷</button>
+                        <button class="img-btn img-delete" title="删除图片">✕</button>
+                    </div>
+                    <input type="file" accept="image/*" class="img-input">
+                </div>
+                <div class="work-caption"><strong>——</strong> <span contenteditable="true" data-field="w5-cap1">主题创作系列一</span></div>
+            </div>
+            <div class="work-item">
+                <div class="img-slot" data-img-id="series-02">
+                    <div class="img-placeholder"><span class="img-placeholder-text">系列作品 02</span></div>
+                    <img class="slot-image" src="" alt="">
+                    <div class="img-overlay">
+                        <button class="img-btn img-replace" title="替换图片">📷</button>
+                        <button class="img-btn img-delete" title="删除图片">✕</button>
+                    </div>
+                    <input type="file" accept="image/*" class="img-input">
+                </div>
+                <div class="work-caption"><strong>——</strong> <span contenteditable="true" data-field="w5-cap2">主题创作系列二</span></div>
+            </div>
+            <div class="work-item">
+                <div class="img-slot" data-img-id="series-03">
+                    <div class="img-placeholder"><span class="img-placeholder-text">系列作品 03</span></div>
+                    <img class="slot-image" src="" alt="">
+                    <div class="img-overlay">
+                        <button class="img-btn img-replace" title="替换图片">📷</button>
+                        <button class="img-btn img-delete" title="删除图片">✕</button>
+                    </div>
+                    <input type="file" accept="image/*" class="img-input">
+                </div>
+                <div class="work-caption"><strong>——</strong> <span contenteditable="true" data-field="w5-cap3">主题创作系列三</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SLIDE 9: CLOSE (WHITE + HERO TREATMENT) ==================== -->
+    <div class="slide slide-close" data-index="8">
+        <div class="close-accent-band"></div>
+        <div class="close-content">
+            <div class="close-hero" contenteditable="true" data-field="close-title">谢谢</div>
+            <div class="close-hero-sub" contenteditable="true" data-field="close-sub">THANK YOU</div>
+            <div class="close-decorule"></div>
+            <div class="close-message" contenteditable="true" data-field="close-msg">期待与你交流</div>
+            <div class="close-contact">
+                <span contenteditable="true" data-field="close-phone">18183291001</span>
+                <span class="sep">/</span>
+                <span contenteditable="true" data-field="close-email">1756390181@qq.com</span>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /deck-stage -->
+</div><!-- /deck-viewport -->
+
+<!-- ===== SCRIPT: NAVIGATION + EDITING + PERSISTENCE ===== -->
+<script>
+(function(){
+    var slides = document.querySelectorAll('.slide');
+    var progress = document.getElementById('progress');
+    var counter = document.getElementById('counter');
+    var total = slides.length;
+    var current = 0;
+
+    var saveDot = document.getElementById('save-dot');
+    var saveLabel = document.getElementById('save-label');
+    var saveTimer = null;
+    var STORAGE_KEY = 'portfolio-lilin-v2';
+
+    /* ===========================================
+       NAVIGATION
+       =========================================== */
+    function goTo(idx) {
+        if (idx < 0 || idx >= total) return;
+        slides[current].classList.remove('active');
+        current = idx;
+        slides[current].classList.add('active');
+        progress.style.width = ((current+1)/total*100) + '%';
+        counter.textContent = ('0'+(current+1)).slice(-2) + ' / ' + ('0'+total).slice(-2);
+    }
+
+    // Keyboard
+    window.addEventListener('keydown', function(e){
+        if (document.activeElement && document.activeElement.isContentEditable) {
+            if (e.key === 'Escape') { document.activeElement.blur(); e.preventDefault(); }
+            return;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+            e.preventDefault(); goTo(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+            e.preventDefault(); goTo(current - 1);
+        } else if (e.key === 'Home') {
+            e.preventDefault(); goTo(0);
+        } else if (e.key === 'End') {
+            e.preventDefault(); goTo(total - 1);
+        }
+    });
+
+    // Click — only navigate on slide background, not on editable/image elements
+    document.addEventListener('click', function(e){
+        if (e.target.closest('[contenteditable]')) return;
+        if (e.target.closest('.img-slot')) return;
+        if (e.target.closest('.img-btn')) return;
+        if (e.clientX > window.innerWidth / 2) goTo(current + 1);
+        else goTo(current - 1);
+    });
+
+    // Touch swipe
+    var touchX = 0;
+    window.addEventListener('touchstart', function(e){
+        if (e.target.closest('[contenteditable]') || e.target.closest('.img-slot')) return;
+        touchX = e.touches[0].clientX;
+    });
+    window.addEventListener('touchend', function(e){
+        if (e.target.closest('[contenteditable]') || e.target.closest('.img-slot')) return;
+        var dx = e.changedTouches[0].clientX - touchX;
+        if (dx < -50) goTo(current + 1);
+        else if (dx > 50) goTo(current - 1);
+    });
+
+    /* ===========================================
+       STAGE SCALING
+       =========================================== */
+    var stage = document.querySelector('.deck-stage');
+    function resize(){
+        var w = window.innerWidth, h = window.innerHeight;
+        var s = Math.min(w/1920, h/1080);
+        stage.style.transform = 'translate('+((w-1920*s)/2)+'px,'+((h-1080*s)/2)+'px) scale('+s+')';
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    /* ===========================================
+       IMAGE SLOTS — REPLACE & DELETE
+       =========================================== */
+    function loadImage(slot, dataUrl) {
+        var img = slot.querySelector('.slot-image');
+        if (dataUrl) {
+            img.src = dataUrl;
+            slot.classList.add('has-image');
+        }
+    }
+
+    function clearImage(slot) {
+        var img = slot.querySelector('.slot-image');
+        img.src = '';
+        slot.classList.remove('has-image');
+    }
+
+    // Delegate click on img-slot → open file picker (unless clicking a button)
+    document.addEventListener('click', function(e){
+        var slot = e.target.closest('.img-slot');
+        if (!slot) return;
+        if (e.target.closest('.img-btn')) return;
+        var input = slot.querySelector('.img-input');
+        if (input) input.click();
+    });
+
+    // Delegate click on img-btn
+    document.addEventListener('click', function(e){
+        var btn = e.target.closest('.img-btn');
+        if (!btn) { e.stopPropagation(); return; }
+        e.stopPropagation();
+        e.preventDefault();
+        var slot = btn.closest('.img-slot');
+        var action = btn.classList.contains('img-delete') ? 'delete' : 'replace';
+
+        if (action === 'delete') {
+            clearImage(slot);
+            markDirty();
+        } else {
+            var input = slot.querySelector('.img-input');
+            if (input) input.click();
+        }
+    });
+
+    // File input change → read as base64 data URL
+    document.addEventListener('change', function(e){
+        var input = e.target;
+        if (!input.classList.contains('img-input')) return;
+        var slot = input.closest('.img-slot');
+        var file = input.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+            loadImage(slot, ev.target.result);
+            markDirty();
+        };
+        reader.readAsDataURL(file);
+        input.value = '';
+    });
+
+    /* ===========================================
+       TEXT EDITING — AUTO-SAVE
+       =========================================== */
+    function markDirty() {
+        if (saveDot) { saveDot.className = 'dot unsaved'; }
+        if (saveLabel) { saveLabel.textContent = '未保存'; }
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(persist, 600);
+    }
+
+    function markSaving() {
+        if (saveDot) { saveDot.className = 'dot saving'; }
+        if (saveLabel) { saveLabel.textContent = '保存中…'; }
+    }
+
+    function markSaved() {
+        if (saveDot) { saveDot.className = 'dot'; }
+        if (saveLabel) { saveLabel.textContent = '已保存'; }
+    }
+
+    document.addEventListener('input', function(e){
+        if (e.target.isContentEditable || e.target.closest('[contenteditable]')) {
+            markDirty();
+        }
+    });
+
+    /* ===========================================
+       LOCAL STORAGE PERSISTENCE
+       =========================================== */
+    function persist() {
+        markSaving();
+        var data = { texts: {}, images: {} };
+
+        var editables = document.querySelectorAll('[contenteditable][data-field]');
+        editables.forEach(function(el){
+            data.texts[el.getAttribute('data-field')] = el.innerHTML;
+        });
+
+        var slots = document.querySelectorAll('.img-slot[data-img-id]');
+        slots.forEach(function(slot){
+            var id = slot.getAttribute('data-img-id');
+            var img = slot.querySelector('.slot-image');
+            if (img && img.src && slot.classList.contains('has-image')) {
+                data.images[id] = img.src;
+            }
+        });
+
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            markSaved();
+        } catch(e) {
+            markSaved();
+            if (saveLabel) { saveLabel.textContent = '⚠ 存储空间不足'; }
+            console.warn('localStorage save failed:', e.message);
+        }
+    }
+
+    function restore() {
+        var raw;
+        try { raw = localStorage.getItem(STORAGE_KEY); } catch(e) { return; }
+        if (!raw) return;
+        var data;
+        try { data = JSON.parse(raw); } catch(e) { return; }
+        if (!data) return;
+
+        if (data.texts) {
+            Object.keys(data.texts).forEach(function(field){
+                var el = document.querySelector('[data-field="' + field + '"]');
+                if (el) { el.innerHTML = data.texts[field]; }
+            });
+        }
+
+        if (data.images) {
+            Object.keys(data.images).forEach(function(id){
+                var slot = document.querySelector('[data-img-id="' + id + '"]');
+                if (slot && data.images[id]) {
+                    loadImage(slot, data.images[id]);
+                }
+            });
+        }
+    }
+
+    /* ===========================================
+       INIT
+       =========================================== */
+    restore();
+    goTo(0);
+})();
+</script>
+</body>
+</html>
