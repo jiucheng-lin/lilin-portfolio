@@ -868,59 +868,124 @@ img, video, canvas, svg { max-width:100%; max-height:100%; }
     });
 
     /* ===========================================
-       LOCAL STORAGE PERSISTENCE
+       INDEXEDDB PERSISTENCE (large capacity)
        =========================================== */
+    var DB_NAME = 'portfolio-lilin-db';
+    var DB_VERSION = 1;
+    var db = null;
+
+    function openDB() {
+        return new Promise(function(resolve, reject) {
+            if (db) return resolve(db);
+            var req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = function(e) {
+                var d = e.target.result;
+                if (!d.objectStoreNames.contains('texts')) d.createObjectStore('texts');
+                if (!d.objectStoreNames.contains('images')) d.createObjectStore('images');
+            };
+            req.onsuccess = function(e) { db = e.target.result; resolve(db); };
+            req.onerror = function(e) { reject(e.target.error); };
+        });
+    }
+
     function persist() {
         markSaving();
-        var data = { texts: {}, images: {} };
 
+        // Collect texts
+        var texts = {};
         var editables = document.querySelectorAll('[contenteditable][data-field]');
         editables.forEach(function(el){
-            data.texts[el.getAttribute('data-field')] = el.innerHTML;
+            texts[el.getAttribute('data-field')] = el.innerHTML;
         });
 
+        // Collect images (base64 data URLs)
+        var images = {};
         var slots = document.querySelectorAll('.img-slot[data-img-id]');
         slots.forEach(function(slot){
             var id = slot.getAttribute('data-img-id');
             var img = slot.querySelector('.slot-image');
             if (img && img.src && slot.classList.contains('has-image')) {
-                data.images[id] = img.src;
+                images[id] = img.src;
             }
         });
 
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        openDB().then(function(database) {
+            // Store texts
+            var tx1 = database.transaction('texts', 'readwrite');
+            var store1 = tx1.objectStore('texts');
+            store1.clear();
+            Object.keys(texts).forEach(function(k){
+                store1.put(texts[k], k);
+            });
+
+            // Store images (each image in its own key to avoid size limits)
+            var tx2 = database.transaction('images', 'readwrite');
+            var store2 = tx2.objectStore('images');
+            store2.clear();
+            Object.keys(images).forEach(function(k){
+                store2.put(images[k], k);
+            });
+
+            // Wait for both transactions to complete
+            var done = 0, total = 2;
+            function checkDone() {
+                done++;
+                if (done >= total) { markSaved(); }
+            }
+            tx1.oncomplete = checkDone;
+            tx1.onerror = function(e) {
+                console.warn('IndexedDB texts save failed:', e.target.error);
+                checkDone();
+            };
+            tx2.oncomplete = checkDone;
+            tx2.onerror = function(e) {
+                if (saveLabel) { saveLabel.textContent = '⚠ 存储空间不足'; }
+                console.warn('IndexedDB images save failed — quota exceeded:', e.target.error);
+                checkDone();
+            };
+        }).catch(function(e) {
             markSaved();
-        } catch(e) {
-            markSaved();
-            if (saveLabel) { saveLabel.textContent = '⚠ 存储空间不足'; }
-            console.warn('localStorage save failed:', e.message);
-        }
+            if (saveLabel) { saveLabel.textContent = '⚠ 数据库不可用'; }
+            console.warn('IndexedDB open failed:', e.message);
+        });
     }
 
     function restore() {
-        var raw;
-        try { raw = localStorage.getItem(STORAGE_KEY); } catch(e) { return; }
-        if (!raw) return;
-        var data;
-        try { data = JSON.parse(raw); } catch(e) { return; }
-        if (!data) return;
+        openDB().then(function(database) {
+            // Restore texts
+            var tx1 = database.transaction('texts', 'readonly');
+            var store1 = tx1.objectStore('texts');
+            var req1 = store1.getAllKeys();
+            req1.onsuccess = function() {
+                var keys = req1.result;
+                keys.forEach(function(k){
+                    var getReq = store1.get(k);
+                    getReq.onsuccess = function() {
+                        var el = document.querySelector('[data-field="' + k + '"]');
+                        if (el) { el.innerHTML = getReq.result; }
+                    };
+                });
+            };
 
-        if (data.texts) {
-            Object.keys(data.texts).forEach(function(field){
-                var el = document.querySelector('[data-field="' + field + '"]');
-                if (el) { el.innerHTML = data.texts[field]; }
-            });
-        }
-
-        if (data.images) {
-            Object.keys(data.images).forEach(function(id){
-                var slot = document.querySelector('[data-img-id="' + id + '"]');
-                if (slot && data.images[id]) {
-                    loadImage(slot, data.images[id]);
-                }
-            });
-        }
+            // Restore images
+            var tx2 = database.transaction('images', 'readonly');
+            var store2 = tx2.objectStore('images');
+            var req2 = store2.getAllKeys();
+            req2.onsuccess = function() {
+                var keys = req2.result;
+                keys.forEach(function(k){
+                    var getReq = store2.get(k);
+                    getReq.onsuccess = function() {
+                        var slot = document.querySelector('[data-img-id="' + k + '"]');
+                        if (slot && getReq.result) {
+                            loadImage(slot, getReq.result);
+                        }
+                    };
+                });
+            };
+        }).catch(function(e) {
+            console.warn('IndexedDB restore failed:', e.message);
+        });
     }
 
     /* ===========================================
